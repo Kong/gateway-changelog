@@ -1,0 +1,5 @@
+# No `jiras:` -- the keys are read from the body of the resolved PR.
+message: Improved the performance of an example operation by skipping
+  unnecessary work.
+type: performance
+scope: Core

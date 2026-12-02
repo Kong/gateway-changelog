@@ -1,0 +1,4 @@
+# The PDK scope sorts after Core and before Plugin.
+message: Added an example function to the PDK.
+type: feature
+scope: PDK

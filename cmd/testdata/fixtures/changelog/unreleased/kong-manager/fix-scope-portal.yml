@@ -1,0 +1,5 @@
+# The Portal and CLI Command scopes are both in ScopePriority; the golden
+# file pins where they sort relative to each other and to Default.
+message: Fixed an example page failing to load for signed-out users.
+type: bugfix
+scope: Portal

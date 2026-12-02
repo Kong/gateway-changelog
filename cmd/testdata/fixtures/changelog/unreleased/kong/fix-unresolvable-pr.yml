@@ -1,0 +1,6 @@
+# No PR can be resolved for this entry, so it is currently DROPPED from the
+# rendered changelog and the golden file does not contain it. This is what a
+# change to that behavior makes visible in review.
+message: Fixed an example health check regression.
+type: bugfix
+scope: Core

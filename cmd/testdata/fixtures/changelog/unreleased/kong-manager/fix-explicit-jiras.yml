@@ -1,0 +1,6 @@
+# Explicit `jiras:` -- used instead of the keys found in the PR body.
+message: Fixed an example endpoint rejecting valid requests.
+type: bugfix
+scope: Admin API
+jiras:
+  - "KAG-0005"
