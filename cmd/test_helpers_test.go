@@ -54,9 +54,21 @@ func runGitIn(t *testing.T, dir string, args ...string) string {
 	)
 	out, err := cmd.Output()
 	if err != nil {
-		t.Fatalf("git %v: %v", args, err)
+		t.Fatalf("git %v: %v\n%s", args, err, gitStderr(err))
 	}
 	return strings.TrimSpace(string(out))
+}
+
+// gitStderr returns what a failed git command wrote to stderr. exec's
+// Output() keeps it on the *ExitError, but err.Error() only says
+// "exit status 128", so without this a failure in CI has nothing to debug.
+// stdout stays separate, because callers use it as a value (a commit SHA).
+func gitStderr(err error) string {
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) {
+		return strings.TrimSpace(string(exitErr.Stderr))
+	}
+	return ""
 }
 
 // buildFixtureRepo copies the changelog fixtures into a throwaway git repo
@@ -231,8 +243,9 @@ func stubGitHub(t *testing.T, shaToPR map[string]fixturePR, prToSHA map[string]s
 }
 
 // renderFixtures runs the real pipeline — walk the folders, resolve each
-// entry's PR, render — over the fixture repo.
-func renderFixtures(t *testing.T) string {
+// entry's PR, render — over the fixture repo. It returns the rendered
+// markdown and the entries the generator dropped.
+func renderFixtures(t *testing.T) (string, []EntryProcessingFailure) {
 	t.Helper()
 
 	repo, shaToPR, prToSHA := buildFixtureRepo(t)
@@ -251,7 +264,7 @@ func renderFixtures(t *testing.T) string {
 		WithJiras:       true,
 	}
 
-	data, _, err := collect()
+	data, failures, err := collect()
 	if err != nil {
 		t.Fatalf("collect: %v", err)
 	}
@@ -261,7 +274,7 @@ func renderFixtures(t *testing.T) string {
 	if err := generate(data, &buf); err != nil {
 		t.Fatalf("generate: %v", err)
 	}
-	return buf.String()
+	return buf.String(), failures
 }
 
 // diffText returns a unified line diff of want against got, produced by
@@ -292,8 +305,8 @@ func diffText(t *testing.T, want, got string) string {
 	// `git diff --no-index` exits 1 when the files differ, which is the case
 	// this helper exists for. Anything else is a real failure.
 	var exitErr *exec.ExitError
-	if err != nil && !(errors.As(err, &exitErr) && exitErr.ExitCode() == 1) {
-		t.Fatalf("git diff: %v", err)
+	if err != nil && (!errors.As(err, &exitErr) || exitErr.ExitCode() != 1) {
+		t.Fatalf("git diff: %v\n%s", err, gitStderr(err))
 	}
 	return string(out)
 }

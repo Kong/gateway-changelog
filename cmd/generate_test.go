@@ -2,9 +2,11 @@ package cmd
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -31,9 +33,10 @@ var update = flag.Bool("update", false, "rewrite golden files")
 // here as a reviewable diff instead of landing unnoticed.
 //
 // Note what the golden does NOT contain: fix-unresolvable-pr.yml. No PR can be
-// resolved for it and such entries are currently dropped.
+// resolved for it and such entries are currently dropped; see
+// TestUnresolvableEntryIsDropped, which pins why.
 func TestRenderGolden(t *testing.T) {
-	got := renderFixtures(t)
+	got, _ := renderFixtures(t)
 
 	if *update {
 		if err := os.WriteFile(goldenChangelogPath, []byte(got), 0o600); err != nil {
@@ -52,6 +55,24 @@ func TestRenderGolden(t *testing.T) {
 		t.Errorf("rendered changelog differs from %s "+
 			"(re-run with -update if the change is expected):\n\n%s",
 			goldenChangelogPath, diffText(t, string(want), got))
+	}
+}
+
+// The current behavior: an entry without a resolvable PR is skipped with
+// a log line rather than rendered. Changing that should change this test.
+func TestUnresolvableEntryIsDropped(t *testing.T) {
+	_, failures := renderFixtures(t)
+
+	if len(failures) != 1 {
+		t.Fatalf("expected 1 dropped entry, got %d: %v", len(failures), failures)
+	}
+
+	var missingPR *MissingPullRequestError
+	if !errors.As(failures[0].Err, &missingPR) {
+		t.Errorf("not a missing-PR drop: %v", failures[0].Err)
+	}
+	if !strings.HasSuffix(failures[0].FileName, "fix-unresolvable-pr.yml") {
+		t.Errorf("dropped the wrong entry: %s", failures[0].FileName)
 	}
 }
 
