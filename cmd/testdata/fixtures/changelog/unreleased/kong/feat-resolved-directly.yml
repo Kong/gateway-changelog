@@ -1,0 +1,4 @@
+# The ordinary case: the commit has exactly one associated, merged PR.
+message: "**sample-plugin**: Added support for an example option."
+type: feature
+scope: Plugin
