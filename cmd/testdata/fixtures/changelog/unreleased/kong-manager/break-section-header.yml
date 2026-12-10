@@ -1,0 +1,4 @@
+# A breaking change is rendered under its own section heading.
+message: "**example-plugin**: Changed the default of `example_option` to `true`. Set it to `false` to keep the previous behavior."
+type: breaking_change
+scope: Plugin

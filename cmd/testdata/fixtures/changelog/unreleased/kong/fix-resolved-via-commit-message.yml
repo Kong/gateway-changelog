@@ -1,0 +1,5 @@
+# No PR is associated with the commit, but its subject carries "(#111)" and
+# that PR's merge commit is this commit.
+message: "**example-plugin**: Fixed an example buffer growing without bound."
+type: bugfix
+scope: Plugin

@@ -6,6 +6,7 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -63,7 +64,9 @@ var (
 		"Plugin":        50,
 		"Admin API":     60,
 		"Clustering":    70,
-		"Default":       100, // default priority
+		"Portal":        80,
+		"CLI Command":   90,
+		defaultScope:    100,
 	}
 	client *github.Client
 )
@@ -379,10 +382,12 @@ func parseGithub(githubNos []int) []*Github {
 	return list
 }
 
+const defaultScope = "Default"
+
 // processEntry process a changelog entry
 func processEntry(entry *ChangelogEntry) error {
 	if entry.Scope == "" {
-		entry.Scope = "Default"
+		entry.Scope = defaultScope
 	}
 
 	ctx, err := fetchCommitContext(entry.fileName)
@@ -518,20 +523,51 @@ func collect() (*TemplateData, []EntryProcessingFailure, error) {
 		}
 	}
 
+	return buildTemplateData(maps), failures, nil
+}
+
+// scopePriority returns the sort key for a scope.
+//
+// An unknown scope ranks with defaultScope: both mean the tool has no
+// opinion about where the entry belongs, so they sit together at the end
+// of the section. The scope's own name is kept, so a typo or a scope
+// missing from the table is still visible in the output as its own header
+// rather than being folded away.
+//
+// Reading ScopePriority directly instead would give an absent scope Go's
+// zero value and promote it above every known scope -- putting a mistake
+// at the very top of the section.
+func scopePriority(scope string) int {
+	if priority, ok := ScopePriority[scope]; ok {
+		return priority
+	}
+	return ScopePriority[defaultScope]
+}
+
+// buildTemplateData orders collected entries for rendering: scopes by
+// ScopePriority, entries within a scope in the order they were collected.
+//
+// Split out of collect() so the scope ordering can be asserted directly,
+// over many iterations, without building a repository per run.
+func buildTemplateData(maps map[string]map[string][]*ChangelogEntry) *TemplateData {
 	data := &TemplateData{
 		Type: make(map[string][]ScopeEntries),
 	}
 
-	//data.Type = make(map[string][]ScopeEntries)
 	for t, scopeEntries := range maps {
 		scopes := mapKeys(scopeEntries)
+		// Scope name breaks ties. Unknown scopes share defaultScope's
+		// priority, and the slice comes from map iteration, so without a
+		// deterministic tiebreak their order would differ from run to run
 		sort.Slice(scopes, func(i, j int) bool {
-			scopei := scopes[i]
-			scopej := scopes[j]
-			return ScopePriority[scopei] < ScopePriority[scopej]
+			pi, pj := scopePriority(scopes[i]), scopePriority(scopes[j])
+			if pi != pj {
+				return pi < pj
+			}
+			return scopes[i] < scopes[j]
 		})
 
-		list := make([]ScopeEntries, 0)
+		list := make([]ScopeEntries, 0, len(scopes))
 		for _, scope := range scopes {
 			entries := ScopeEntries{
 				ScopeName: scope,
@@ -542,10 +578,10 @@ func collect() (*TemplateData, []EntryProcessingFailure, error) {
 		data.Type[t] = list
 	}
 
-	return data, failures, nil
+	return data
 }
 
-func generate(data *TemplateData) error {
+func generate(data *TemplateData, out io.Writer) error {
 	tmpl, err := template.New("changelog-markdown.tmpl").Funcs(template.FuncMap{
 		"arr": func(values ...any) []any { return values },
 		"dict": func(values ...any) (map[string]any, error) {
@@ -590,7 +626,7 @@ func generate(data *TemplateData) error {
 	if err != nil {
 		return err
 	}
-	err = tmpl.Execute(os.Stdout, data)
+	err = tmpl.Execute(out, data)
 	if err != nil {
 		return err
 	}
@@ -608,7 +644,7 @@ func Generate() error {
 	}
 
 	data.Title = options.Title
-	return generate(data)
+	return generate(data, os.Stdout)
 }
 
 func newGenerateCmd() *cli.Command {

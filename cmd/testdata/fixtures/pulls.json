@@ -1,0 +1,83 @@
+{
+  "bump-explicit-prs.yml": {
+    "number": 101,
+    "title": "chore(deps): bump example-lib",
+    "body": "Routine bump.",
+    "merged": true
+  },
+  "bump-without-scope.yml": {
+    "number": 102,
+    "title": "chore(build): update example tooling",
+    "body": "Refs KAG-0001.",
+    "merged": true
+  },
+  "perf-jiras-from-pr-body.yml": {
+    "number": 103,
+    "title": "perf(core): skip unnecessary work",
+    "body": "Fixes KAG-0002 and FTI-0003.",
+    "merged": true
+  },
+  "break-section-header.yml": {
+    "number": 104,
+    "title": "fix(example-plugin): change a default",
+    "body": "AG-0004",
+    "merged": true
+  },
+  "feat-scope-pdk.yml": {
+    "number": 105,
+    "title": "feat(pdk): add an example function",
+    "body": "No ticket.",
+    "merged": true
+  },
+  "fix-explicit-jiras.yml": {
+    "number": 106,
+    "title": "fix(admin): accept valid requests",
+    "body": "KAG-0099 (must be ignored: the entry declares its own jiras).",
+    "merged": true
+  },
+  "fix-scope-portal.yml": {
+    "number": 107,
+    "title": "fix(portal): load the page when signed out",
+    "body": "KAG-0006",
+    "merged": true
+  },
+  "fix-scope-cli-command.yml": {
+    "number": 108,
+    "title": "fix(cli): fix an exit code",
+    "body": "KAG-0007",
+    "merged": true
+  },
+  "feat-resolved-directly.yml": {
+    "number": 109,
+    "title": "feat(sample-plugin): add an option",
+    "body": "AG-0008",
+    "merged": true
+  },
+  "fix-multiline-message.yml": {
+    "number": 110,
+    "title": "fix(demo-plugin): resolve values",
+    "body": "AG-0009",
+    "merged": true
+  },
+  "fix-resolved-via-commit-message.yml": {
+    "number": 111,
+    "title": "fix(example-plugin): bound a buffer",
+    "body": "FTI-0010",
+    "merged": true,
+    "viaCommitMessage": true,
+    "commitSubject": "fix(example-plugin): bound a buffer (#111)"
+  },
+  "fix-umbrella-pr.yml": {
+    "number": 112,
+    "title": "fix(sample-plugin): honor a header",
+    "body": "AG-0011",
+    "merged": true,
+    "umbrellaPRs": [
+      {
+        "number": 999,
+        "title": "chore: Example Release 1.0.0"
+      }
+    ]
+  },
+  "fix-unresolvable-pr.yml": null
+}

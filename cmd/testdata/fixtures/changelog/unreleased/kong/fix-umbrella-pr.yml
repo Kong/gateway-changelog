@@ -1,0 +1,6 @@
+# The commit is associated with an umbrella release PR (999) as well as the
+# PR that merged it (112). GitHub lists them oldest first, so only the last
+# one is the real author.
+message: "**sample-plugin**: Fixed an example header being ignored."
+type: bugfix
+scope: Plugin

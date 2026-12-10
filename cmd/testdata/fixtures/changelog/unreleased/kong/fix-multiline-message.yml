@@ -1,0 +1,7 @@
+# Multi-line message containing a markdown list.
+message: |-
+  **demo-plugin**:
+  - Fixed an example value not being resolved.
+  - Added support for nested example fields.
+type: bugfix
+scope: Plugin

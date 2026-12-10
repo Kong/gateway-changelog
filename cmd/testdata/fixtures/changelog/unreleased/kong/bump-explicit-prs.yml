@@ -1,0 +1,8 @@
+# Explicit `prs:` -- the entry names its own references, so the PR resolved
+# from the commit (101 in pulls.json) is not rendered, and both numbers are.
+message: Bumped the bundled example-lib to 1.2.3.
+type: dependency
+scope: Core
+prs:
+  - 901
+  - 902
